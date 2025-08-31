@@ -1,18 +1,18 @@
-import { 
-  Customer, 
-  Vendor, 
-  Invoice, 
-  Bill, 
-  Transaction, 
-  Expense, 
-  JournalEntry, 
-  Payment, 
-  Account, 
-  Item, 
-  Attachment, 
-  CompanyInfo, 
+import {
+  Account,
+  Attachment,
+  Bill,
+  BulkExport,
+  CompanyInfo,
+  Customer,
+  Expense,
+  Invoice,
+  Item,
+  JournalEntry,
   Pagination,
-  BulkExport
+  Payment,
+  Transaction,
+  Vendor
 } from '../schemas'
 
 export interface ProviderConfig {
@@ -98,7 +98,7 @@ export abstract class CoreProvider {
   }
 
   // Authentication methods
-  abstract getAuthUrl(scopes: string[]): string
+  abstract getAuthUrl(scopes: string[], state: string): string
   abstract exchangeCodeForToken(code: string): Promise<ProviderAuth>
   abstract refreshAccessToken(): Promise<ProviderAuth>
   abstract validateAuth(): Promise<boolean>

@@ -1,5 +1,5 @@
-import { CoreProvider, ProviderConfig, ProviderAuth, SyncOptions, SyncResult, RateLimitInfo } from './core'
-import { Customer, Invoice, Transaction, Attachment } from '../schemas'
+import { Attachment, Customer, Invoice, Transaction } from '../schemas'
+import { CoreProvider, ProviderAuth, ProviderConfig, RateLimitInfo, SyncOptions, SyncResult } from './core'
 
 export class XeroProvider extends CoreProvider {
   private baseUrl = 'https://api.xero.com/api.xro/2.0'
@@ -11,13 +11,13 @@ export class XeroProvider extends CoreProvider {
     }
   }
 
-  getAuthUrl(scopes: string[]): string {
+  getAuthUrl(scopes: string[], state: string): string {
     const params = new URLSearchParams({
       response_type: 'code',
       client_id: this.config.clientId,
       redirect_uri: this.config.redirectUri || '',
       scope: scopes.join(' '),
-      state: crypto.randomUUID()
+      state: state
     })
     
     return `https://login.xero.com/identity/connect/authorize?${params.toString()}`

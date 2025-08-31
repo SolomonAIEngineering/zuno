@@ -1,19 +1,19 @@
-import { CoreProvider, ProviderConfig, ProviderAuth, SyncOptions, SyncResult, RateLimitInfo } from './core'
-import { 
-  Customer, 
-  Vendor, 
-  Item, 
-  Invoice, 
-  Bill, 
-  Transaction, 
-  Expense, 
-  JournalEntry, 
-  Payment, 
-  Account, 
-  Attachment, 
+import {
+  Account,
+  Attachment,
+  Bill,
+  BulkExport,
   CompanyInfo,
-  BulkExport 
+  Customer,
+  Expense,
+  Invoice,
+  Item,
+  JournalEntry,
+  Payment,
+  Transaction,
+  Vendor
 } from '../schemas'
+import { CoreProvider, ProviderAuth, ProviderConfig, RateLimitInfo, SyncOptions, SyncResult } from './core'
 
 export class FortnoxProvider extends CoreProvider {
   private baseUrl = 'https://api.fortnox.se/3'
@@ -25,14 +25,14 @@ export class FortnoxProvider extends CoreProvider {
     }
   }
 
-  getAuthUrl(scopes: string[]): string {
+  getAuthUrl(scopes: string[], state: string): string {
     // Fortnox uses a different OAuth2 flow
     const params = new URLSearchParams({
       response_type: 'code',
       client_id: this.config.clientId,
       redirect_uri: this.config.redirectUri || '',
       scope: scopes.join(' '),
-      state: crypto.randomUUID()
+      state: state
     })
     
     return `https://apps.fortnox.se/oauth-v1/auth?${params.toString()}`

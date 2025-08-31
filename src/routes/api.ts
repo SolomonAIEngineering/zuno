@@ -1,26 +1,27 @@
+import {
+  AccountSchema,
+  ApiRequestSchema,
+  AttachmentSchema,
+  BillSchema,
+  BulkExportSchema,
+  CompanyInfoSchema,
+  CustomerSchema,
+  ExpenseSchema,
+  InvoiceSchema,
+  ItemSchema,
+  JournalEntrySchema,
+  PaginationSchema,
+  PaymentSchema,
+  TransactionSchema,
+  VendorSchema
+} from '../schemas'
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
-import { ProviderManager } from '../providers/manager'
-import { XeroProvider } from '../providers/xero'
+
 import { FortnoxProvider } from '../providers/fortnox'
+import { ProviderManager } from '../providers/manager'
 import { QuickBooksProvider } from '../providers/quickbooks'
 import { SageProvider } from '../providers/sage'
- import { 
-  CustomerSchema, 
-  VendorSchema,
-  InvoiceSchema, 
-  BillSchema,
-  TransactionSchema,
-  ExpenseSchema,
-  JournalEntrySchema,
-  PaymentSchema,
-  AccountSchema,
-  ItemSchema,
-  AttachmentSchema,
-  CompanyInfoSchema,
-  BulkExportSchema,
-  PaginationSchema,
-  ApiRequestSchema
-} from '../schemas'
+import { XeroProvider } from '../providers/xero'
 
 const app = new OpenAPIHono<{ Bindings: CloudflareBindings }>()
 
@@ -70,8 +71,14 @@ const getAuthUrlRoute = createRoute({
           schema: z.object({
             provider: z.enum(['xero', 'fortnox', 'quickbooks', 'sage']),
             scopes: z.array(z.string()),
-            redirectUri: z.string().url().optional()
-          })
+            redirectUri: z.string().url().optional(),
+            state: z.string().optional(),
+            config: z.object({
+              clientId: z.string(),
+              clientSecret: z.string()
+            })
+            
+        })
         }
       }
     }
@@ -103,20 +110,20 @@ const getAuthUrlRoute = createRoute({
 })
 
 app.openapi(getAuthUrlRoute, async (c) => {
-  const { provider, scopes, redirectUri } = await c.req.json()
+  const { provider, scopes, redirectUri, state, config } = await c.req.json()
   
   const providerInstance = await providerManager.initializeProvider(provider, {
-    clientId: c.env.XERO_CLIENT_ID || 'placeholder',
-    clientSecret: c.env.XERO_CLIENT_SECRET || 'placeholder',
+    clientId: config.clientId,
+    clientSecret: config.clientSecret,
     redirectUri: redirectUri || c.env.REDIRECT_URI || 'http://localhost:3000/callback'
   })
   
-  const authUrl = providerInstance.getAuthUrl(scopes)
-  const state = crypto.randomUUID()
+  const stateParam = state || crypto.randomUUID()
+  const authUrl = providerInstance.getAuthUrl(scopes, stateParam)
   
   return c.json({
     authUrl,
-    state,
+    state: stateParam,
     provider
   })
 })
@@ -132,7 +139,11 @@ const exchangeTokenRoute = createRoute({
           schema: z.object({
             provider: z.enum(['xero', 'fortnox', 'quickbooks', 'sage']),
             code: z.string(),
-            state: z.string().optional()
+            state: z.string().optional(),
+            config: z.object({
+              clientId: z.string(),
+              clientSecret: z.string()
+            })
           })
         }
       }
@@ -167,11 +178,11 @@ const exchangeTokenRoute = createRoute({
 })
 
 app.openapi(exchangeTokenRoute, async (c) => {
-  const { provider, code } = await c.req.json()
+  const { provider, code, state, config } = await c.req.json()
   
   const providerInstance = await providerManager.initializeProvider(provider, {
-    clientId: c.env.XERO_CLIENT_ID || 'placeholder',
-    clientSecret: c.env.XERO_CLIENT_SECRET || 'placeholder'
+    clientId: config.clientId,
+    clientSecret: config.clientSecret
   })
   
   const auth = await providerInstance.exchangeCodeForToken(code)

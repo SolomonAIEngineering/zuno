@@ -1,19 +1,19 @@
-import { CoreProvider, ProviderConfig, ProviderAuth, SyncOptions, SyncResult, RateLimitInfo } from './core'
-import { 
-  Customer, 
-  Vendor, 
-  Item, 
-  Invoice, 
-  Bill, 
-  Transaction, 
-  Expense, 
-  JournalEntry, 
-  Payment, 
-  Account, 
-  Attachment, 
+import {
+  Account,
+  Attachment,
+  Bill,
+  BulkExport,
   CompanyInfo,
-  BulkExport 
+  Customer,
+  Expense,
+  Invoice,
+  Item,
+  JournalEntry,
+  Payment,
+  Transaction,
+  Vendor
 } from '../schemas'
+import { CoreProvider, ProviderAuth, ProviderConfig, RateLimitInfo, SyncOptions, SyncResult } from './core'
 
 export class QuickBooksProvider extends CoreProvider {
   private baseUrl = 'https://sandbox-quickbooks.api.intuit.com'
@@ -26,14 +26,14 @@ export class QuickBooksProvider extends CoreProvider {
     }
   }
 
-  getAuthUrl(scopes: string[]): string {
+  getAuthUrl(scopes: string[], state: string): string {
     const params = new URLSearchParams({
       client_id: this.config.clientId,
       scope: scopes.join(' ') || 'com.intuit.quickbooks.accounting',
       redirect_uri: this.config.redirectUri || '',
       response_type: 'code',
       access_type: 'offline',
-      state: crypto.randomUUID()
+      state: state
     })
     
     return `${this.discoveryUrl}?${params.toString()}`

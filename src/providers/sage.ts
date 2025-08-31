@@ -1,19 +1,19 @@
-import { CoreProvider, ProviderConfig, ProviderAuth, SyncOptions, SyncResult, RateLimitInfo } from './core'
-import { 
-  Customer, 
-  Vendor, 
-  Item, 
-  Invoice, 
-  Bill, 
-  Transaction, 
-  Expense, 
-  JournalEntry, 
-  Payment, 
-  Account, 
-  Attachment, 
+import {
+  Account,
+  Attachment,
+  Bill,
+  BulkExport,
   CompanyInfo,
-  BulkExport 
+  Customer,
+  Expense,
+  Invoice,
+  Item,
+  JournalEntry,
+  Payment,
+  Transaction,
+  Vendor
 } from '../schemas'
+import { CoreProvider, ProviderAuth, ProviderConfig, RateLimitInfo, SyncOptions, SyncResult } from './core'
 
 export class SageProvider extends CoreProvider {
   private baseUrl = 'https://api.columbus.sage.com'
@@ -27,13 +27,13 @@ export class SageProvider extends CoreProvider {
     }
   }
 
-  getAuthUrl(scopes: string[]): string {
+  getAuthUrl(scopes: string[], state: string): string {
     const params = new URLSearchParams({
       client_id: this.config.clientId,
       redirect_uri: this.config.redirectUri || '',
       response_type: 'code',
       scope: scopes.join(' ') || 'full_access',
-      state: crypto.randomUUID()
+      state: state
     })
     
     return `${this.authUrl}?${params.toString()}`
