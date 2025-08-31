@@ -3,13 +3,11 @@
   "name": "zuno",
   "main": "src/index.ts",
   "compatibility_date": "2025-07-17",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
+  "compatibility_flags": ["nodejs_compat"],
   "vars": {
     "ENVIRONMENT": "development",
     "XERO_CLIENT_ID": "placeholder",
-    "XERO_CLIENT_SECRET": "placeholder", 
+    "XERO_CLIENT_SECRET": "placeholder",
     "REDIRECT_URI": "http://localhost:3000/callback"
   },
   "d1_databases": [
@@ -41,5 +39,18 @@
       "binding": "CACHE",
       "id": "your-kv-namespace-id-here"
     }
-  ]
+  ],
+  "r2_buckets": [
+    {
+      "binding": "FILES_BUCKET",
+      "bucket_name": "zuno-files"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "development",
+    "XERO_CLIENT_ID": "placeholder",
+    "XERO_CLIENT_SECRET": "placeholder",
+    "REDIRECT_URI": "http://localhost:3000/callback",
+    "PUBLIC_FILE_BASE_URL": "https://files.example.com"
+  }
 }
