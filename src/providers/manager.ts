@@ -1,19 +1,15 @@
-import { CoreProvider, ProviderConfig, ProviderAuth, SyncOptions, ExportJobStatus } from './core'
-import { 
-  Customer, 
-  Vendor, 
-  Invoice, 
-  Bill, 
-  Transaction, 
-  Expense, 
-  JournalEntry, 
-  Payment, 
-  Account, 
-  Item, 
-  Attachment, 
+import {
+  Account,
+  Attachment,
+  BulkExport,
   CompanyInfo,
-  BulkExport 
+  Customer,
+  Expense,
+  Invoice,
+  Transaction,
+  Vendor
 } from '../schemas'
+import { CoreProvider, ExportJobStatus, ProviderConfig, SyncOptions } from './core'
 
 export interface QueueJob {
   id: string
